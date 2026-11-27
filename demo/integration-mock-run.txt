@@ -1,0 +1,29 @@
+
+> holubov-flow@0.2.0 demo:mock
+> node src/mock-demo.mjs
+
+MOCK MODE — real local HTTP, simulated n8n/Sheets/Telegram destinations
+Pass 1
+201 DEMO-001 accepted {"sheets":"sent","telegram":"sent"}
+201 DEMO-002 accepted {"sheets":"sent","telegram":"sent"}
+200 DEMO-001 duplicate {"sheets":"sent","telegram":"sent"}
+409 DEMO-002 conflict Same ID with changed data; manual review required
+422 DEMO-003 invalid Weight must be between 0 and 100000 kg (exclusive of 0); Invalid email format
+201 DEMO-004 accepted {"sheets":"sent","telegram":"sent"}
+422 DEMO-005 invalid Invalid origin
+Destination totals: {"simulatedSheetRows":3,"simulatedTelegramMessages":3}
+Pass 2
+200 DEMO-001 duplicate {"sheets":"sent","telegram":"sent"}
+200 DEMO-002 duplicate {"sheets":"sent","telegram":"sent"}
+200 DEMO-001 duplicate {"sheets":"sent","telegram":"sent"}
+409 DEMO-002 conflict Same ID with changed data; manual review required
+422 DEMO-003 invalid Weight must be between 0 and 100000 kg (exclusive of 0); Invalid email format
+200 DEMO-004 duplicate {"sheets":"sent","telegram":"sent"}
+422 DEMO-005 invalid Invalid origin
+Destination totals: {"simulatedSheetRows":3,"simulatedTelegramMessages":3}
+Example simulated notification:
+HOLUBOV FLOW | Synthetic demo
+New request: DEMO-001
+Batumi → Tbilisi
+Weight: 1200 kg
+Status: new

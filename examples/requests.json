@@ -1,0 +1,9 @@
+[
+  {"id":"DEMO-001","customer":"Example Freight A","origin":"Batumi","destination":"Tbilisi","weightKg":1200,"email":"a@example.com"},
+  {"id":"DEMO-002","customer":"Example Freight B","origin":"Odesa","destination":"Lviv","weightKg":"850","email":"b@example.com"},
+  {"id":" demo-001 ","customer":"Example Freight A","origin":"Batumi","destination":"Tbilisi","weightKg":"1200","email":"A@EXAMPLE.COM"},
+  {"id":"DEMO-002","customer":"Example Freight B","origin":"Odesa","destination":"Lviv","weightKg":900,"email":"b@example.com"},
+  {"id":"DEMO-003","customer":"Example Freight C","origin":"Kutaisi","destination":"Tbilisi","weightKg":-30,"email":"invalid"},
+  {"id":"DEMO-004","customer":"Example Freight D","origin":"Tbilisi","destination":"Poti","weightKg":500,"email":"d@example.com"},
+  {"id":"DEMO-005","customer":"Example Freight E","origin":"","destination":"Poti","weightKg":100,"email":"e@example.com"}
+]

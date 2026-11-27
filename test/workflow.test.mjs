@@ -1,0 +1,16 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { validate, processBatch, updateStatus } from '../src/workflow.mjs';
+import { htmlReport, textReport } from '../src/report.mjs';
+const batch=JSON.parse(await readFile(new URL('../examples/requests.json',import.meta.url),'utf8'));
+const sample=batch[0];
+test('sample batch reconciles all outcomes',()=>{const x=processBatch(batch);assert.deepEqual(x.report.counts,{accepted:3,duplicate:1,conflict:1,invalid:2});assert.equal(x.registry.length,3);assert.equal(x.report.results.length,7);});
+test('replay is idempotent; conflict does not overwrite data',()=>{const a=processBatch(batch);const b=processBatch(batch,a.registry);assert.equal(b.report.counts.accepted,0);assert.equal(b.report.counts.duplicate,4);assert.deepEqual(a.registry,b.registry);assert.equal(b.registry.find(r=>r.id==='DEMO-002').weightKg,850);});
+test('normalization canonicalizes ID, email and numeric string',()=>{assert.deepEqual(validate(batch[2]).request,validate(sample).request);});
+test('invalid types, weights and missing fields rejected',()=>{for(const weightKg of [null,true,{},[],0,-1,Infinity,'0x10',''])assert.ok(validate({...sample,weightKg}).errors.length);assert.ok(validate(null).errors.length);assert.ok(validate({...sample,origin:''}).errors.length);});
+test('malformed IDs do not leak into reports',()=>{const r=processBatch([{...sample,id:'<script>bad</script>'}]).report;assert.equal(r.results[0].id,null);assert.ok(!htmlReport(r).includes('<script>'));});
+test('HTML escapes untrusted report fields',()=>{const r=processBatch([sample]).report;r.results[0].reason='<img src=x onerror=alert(1)>';assert.ok(htmlReport(r).includes('&lt;img'));assert.ok(!htmlReport(r).includes('<img'));});
+test('status updates persist across replay',()=>{const a=processBatch([sample]);const updated=updateStatus(a.registry,'demo-001','completed');const b=processBatch([sample],updated);assert.equal(b.registry[0].status,'completed');assert.equal(b.report.statusCounts.completed,1);assert.throws(()=>updateStatus(updated,'missing','new'));assert.throws(()=>updateStatus(updated,'DEMO-001','bad'));});
+test('bad batch and corrupt registry fail closed',()=>{assert.throws(()=>processBatch({}));const a=processBatch([sample]);assert.throws(()=>processBatch([], [{...a.registry[0],weightKg:999}]));assert.throws(()=>processBatch([], [...a.registry,...a.registry]));});
+test('text summary excludes customer emails',()=>{const t=textReport(processBatch(batch).report);assert.ok(t.includes('Accepted: 3'));assert.ok(!t.includes('@example.com'));});

@@ -1,0 +1,8 @@
+HOLUBOV FLOW | Logistics intake
+Batch: 7
+Accepted: 3
+Duplicates: 1
+Conflicts: 1
+Invalid: 2
+Registry: 3
+Status: 3 new / 0 in progress / 0 completed

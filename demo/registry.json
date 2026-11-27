@@ -1,0 +1,35 @@
+[
+  {
+    "id": "DEMO-001",
+    "customer": "Example Freight A",
+    "origin": "Batumi",
+    "destination": "Tbilisi",
+    "weightKg": 1200,
+    "email": "a@example.com",
+    "status": "new",
+    "createdAt": "2026-11-25T18:39:17.422Z",
+    "fingerprint": "1f460b525f715eaee068ba388398fabc9f5c54fb424095a40b49327982ece49c"
+  },
+  {
+    "id": "DEMO-002",
+    "customer": "Example Freight B",
+    "origin": "Odesa",
+    "destination": "Lviv",
+    "weightKg": 850,
+    "email": "b@example.com",
+    "status": "new",
+    "createdAt": "2026-11-25T18:39:17.422Z",
+    "fingerprint": "6bdc43089cf91a7879e7a6fdea6eaa6222023b96956b0e11af316697e13a0629"
+  },
+  {
+    "id": "DEMO-004",
+    "customer": "Example Freight D",
+    "origin": "Tbilisi",
+    "destination": "Poti",
+    "weightKg": 500,
+    "email": "d@example.com",
+    "status": "new",
+    "createdAt": "2026-11-25T18:39:17.422Z",
+    "fingerprint": "50c875fbe3ddc33660bd676afb8f9cd57c62a35a7649b7bc9bc9df569c3774d4"
+  }
+]

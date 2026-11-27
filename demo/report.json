@@ -1,0 +1,60 @@
+{
+  "generatedAt": "2026-11-25T18:39:17.422Z",
+  "received": 7,
+  "counts": {
+    "accepted": 3,
+    "duplicate": 1,
+    "conflict": 1,
+    "invalid": 2
+  },
+  "registryTotal": 3,
+  "statusCounts": {
+    "new": 3,
+    "in_progress": 0,
+    "completed": 0
+  },
+  "results": [
+    {
+      "row": 1,
+      "id": "DEMO-001",
+      "outcome": "accepted",
+      "reason": "Added to registry"
+    },
+    {
+      "row": 2,
+      "id": "DEMO-002",
+      "outcome": "accepted",
+      "reason": "Added to registry"
+    },
+    {
+      "row": 3,
+      "id": "DEMO-001",
+      "outcome": "duplicate",
+      "reason": "Identical normalized request already exists"
+    },
+    {
+      "row": 4,
+      "id": "DEMO-002",
+      "outcome": "conflict",
+      "reason": "Same ID with changed data; manual review required"
+    },
+    {
+      "row": 5,
+      "id": "DEMO-003",
+      "outcome": "invalid",
+      "reason": "Weight must be between 0 and 100000 kg (exclusive of 0); Invalid email format"
+    },
+    {
+      "row": 6,
+      "id": "DEMO-004",
+      "outcome": "accepted",
+      "reason": "Added to registry"
+    },
+    {
+      "row": 7,
+      "id": "DEMO-005",
+      "outcome": "invalid",
+      "reason": "Invalid origin"
+    }
+  ]
+}
