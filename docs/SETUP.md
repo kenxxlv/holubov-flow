@@ -1,29 +1,17 @@
 # Live integration setup — local n8n
 
-**Status:** Live integration tested locally on macOS on November 27, 2026, using n8n v2.49.8, Google Sheets API and Telegram Bot API. Use Node.js 22/24, internet access, a dedicated test Google Sheet and a private Telegram bot. No paid plan or cloud server is required for this local demo. Do not enable billing or purchase infrastructure for this exercise.
+For the credential-free demo, use `npm run demo:mock` from the repository root. The live path requires internet access, a dedicated Google Sheet, and a private Telegram bot. Earlier project records describe a live run on macOS with Node.js 24 and n8n v2.49.8.
 
 ## 1. Start n8n
 
-If Docker is already installed and running, use the official container:
+Use a maintained, patched n8n version. The [official Docker guide](https://docs.n8n.io/hosting/installation/docker/) lists the supported images. With Docker running, start a dedicated local instance:
 
 ```sh
 docker volume create holubov_n8n_data
-docker run --rm -it --name holubov-n8n -p 127.0.0.1:5678:5678 -v holubov_n8n_data:/home/node/.n8n docker.n8n.io/n8nio/n8n
+docker run --rm -it --name holubov-n8n -p 127.0.0.1:5678:5678 -v holubov_n8n_data:/home/node/.n8n n8nio/n8n:stable
 ```
 
-If you prefer npm, n8n documents `npx n8n`, but npm installation is deprecated from n8n 3.0; use the Docker route for current versions, or explicitly try the 2.x line `N8N_LISTEN_ADDRESS=127.0.0.1 npx n8n@2` as a temporary local demo. Confirm the version and don't expose the port. Open http://localhost:5678 and create the local owner account if prompted. Record the version in your acceptance log.
-
-### Tested macOS setup without Docker
-
-The local demonstration was successfully run using Node.js 24 and n8n v2.49.8:
-
-```sh
-N8N_LISTEN_ADDRESS=127.0.0.1 npx --yes --package=node@24 -- npm exec --yes --package=n8n@2.49.8 -- n8n start
-```
-
-Open http://localhost:5678 and create a local owner account if prompted.
-
-Keep this terminal running while using the integration demo. This is a local development setup, not a production hosting recommendation.
+Open http://localhost:5678, create the local owner account, and record the n8n version. Keep the service bound to loopback. If you use npm instead, follow the [official npm guide](https://docs.n8n.io/hosting/installation/npm/) for supported versions. Use Node.js 22 or 24 for the npm-based n8n path and set `N8N_LISTEN_ADDRESS=127.0.0.1`.
 
 ## 2. Dedicated sheet and credentials
 
@@ -33,11 +21,18 @@ Create a new Google spreadsheet called `HOLUBOV Flow — Synthetic Demo`. Rename
 id	customer	origin	destination	weightKg	email	status	createdAt
 ```
 
-Do not use your Revenue OS or an actual client sheet. In n8n configure Google Sheets credentials using the official Google OAuth2 single-service setup (self-hosted requires a Google Cloud project, Sheets and Drive APIs, OAuth consent and client ID/secret, localhost redirect URI exactly as shown in n8n, and your own test user if needed). Use only a test account/file you control. Do not upload credentials anywhere else. If policy blocks OAuth, stop rather than enabling billing or changing organization security. Service account is an alternative, but not required here. Keep the sheet private and avoid parallel writers.
+In n8n configure Google Sheets credentials using the official Google OAuth2 single-service setup (self-hosted OAuth requires a Google Cloud project, Sheets and Drive APIs, OAuth consent, an OAuth client, the local redirect URI shown in n8n, and a test user where applicable). Use only a test account/file you control. Do not upload credentials anywhere else. If policy blocks OAuth, stop rather than enabling billing or changing organization security. Service account is an alternative, but not required here. Keep the sheet private and avoid parallel writers.
 
 ## 3. Telegram
 
-Create a dedicated demo bot with @BotFather (`/newbot`); open the bot's private chat and send `/start`. Create a Telegram API credential in n8n with its token. To get your private chat ID, use a temporary Telegram Trigger listening for a message (may require HTTPS callback, so prefer local API `getUpdates` directly from your machine before any webhook is set). In Terminal, use `read -s BOT_TOKEN; echo` and paste the token at the hidden prompt; then `curl -s "https://api.telegram.org/bot${BOT_TOKEN}/getUpdates"` and inspect `message.chat.id` for your own message. Finish with `unset BOT_TOKEN`. Avoid recording this step; tokens can appear in local process arguments. Never paste tokens into chat or commit them. Use a dedicated bot not used anywhere else.
+Create a dedicated demo bot with @BotFather (`/newbot`); open the bot's private chat and send `/start`. Create a Telegram API credential in n8n with its token. To find the chat ID before setting a bot webhook, use Telegram’s [getUpdates method](https://core.telegram.org/bots/api#getupdates). The following Bash example reads the token privately and supplies the URL to curl via stdin. Read `message.chat.id` for your own test message. Treat the response as private.
+
+```bash
+read -r -s -p 'Demo bot token: ' DEMO_BOT_TOKEN
+printf '\n'
+printf 'url = "https://api.telegram.org/bot%s/getUpdates"\n' "$DEMO_BOT_TOKEN" | curl --silent --show-error --config -
+unset DEMO_BOT_TOKEN
+```
 
 ## 4. Import and configure one workflow
 
@@ -53,7 +48,48 @@ Publish/activate the workflow (this registers local production webhooks; NOT pub
 
 ## 5. Run and verify
 
-In project Terminal `cp .env.example .env; chmod 600 .env`, fill secret and URLs, then `npm start`. In second Terminal `npm run demo:integration`. Check actual rows and private bot messages; repeat once. Expected 3 unique rows/messages on clean run; totals unchanged on replay. For failure testing, use dedicated fresh IDs, e.g. copy first entry to `DEMO-FAIL-001` and save as a single JSON object in a temporary file. Use `curl -s -X POST http://127.0.0.1:8787/requests -H 'Content-Type: application/json' --data-binary @/path/to/request.json` (replace path). Temporarily misconfigure only the demo Sheets node/credential or Telegram chat ID, then restore. Do not alter another workflow. Check `/status`, verify sheet retry and Telegram reconciliation as described in README. Never blindly resend Telegram if delivery could already have occurred. Complete the acceptance checklist in COMMERCIAL.md.
+From the repository root, copy the template to `.env` on first setup and restrict its permissions:
+
+```sh
+cp .env.example .env
+chmod 600 .env
+```
+
+Fill in the local webhook URLs and the generated shared secret, then run:
+
+```sh
+npm start
+```
+
+In a second terminal, from the same directory:
+
+```sh
+npm run demo:integration
+npm run demo:integration
+curl -s http://127.0.0.1:8787/status
+```
+
+If you changed `PORT`, set `FLOW_LOCAL_URL` to the matching loopback URL when invoking the demo client and use that port for `curl`. On fresh state, expect three unique accepted requests, one duplicate, one conflict, and two invalid submissions. Verify three rows and three notifications. The second pass should have four duplicates, one conflict, and two invalid submissions, with both destination counts unchanged. Record what you actually observe.
+
+## 6. Read status and recover delivery
+
+| HTTP status | Meaning |
+| --- | --- |
+| 201 | New request, both destinations acknowledged |
+| 200 | Identical replay, both destinations acknowledged |
+| 409 | Same ID with different normalized data |
+| 422 | Invalid request |
+| 503 | Saved locally, delivery incomplete |
+
+Check `/status` after a 503. An external action may already have completed. After checking for in-flight n8n executions, resubmit the identical request to resume a pending Sheets upsert. Telegram delivery marked `uncertain` requires checking the private chat for the request ID. Confirm delivery with the example below. Only change the action to `retry` after verifying the message is absent and the original execution has finished.
+
+```sh
+curl -s -X POST http://127.0.0.1:8787/reconcile \
+  -H 'Content-Type: application/json' \
+  -d '{"id":"DEMO-001","action":"delivered"}'
+```
+
+Use fresh synthetic IDs for controlled failure tests, or run the simulated failure cases with `npm test`. Stop the server with Ctrl+C. After an unclean shutdown, remove the stale `integration-output/.lock` only after verifying the process has stopped. For a clean integration run, pair fresh local demo state with fresh private test destinations.
 
 ## Official references
 
